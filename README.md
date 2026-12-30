@@ -124,3 +124,18 @@ run_sql, validate_sql, UnsafeQuery`, and `python3 copilot.py` runs the demo.
 ## Web dashboard
 
 Open `dashboard.html` in a browser. It is a single offline file with inline CSS/JavaScript: ask sample business questions, inspect generated SQL, view charts, and test the SQL guardrail.
+## Quickstart (web app)
+
+```bash
+git clone <repo-url>
+cd 10-text-to-sql-copilot
+python3 app.py
+# open http://localhost:8000
+```
+
+Docker:
+
+```bash
+docker build -t 10-text-to-sql-copilot .
+docker run --rm -p 8000:8000 10-text-to-sql-copilot
+```
