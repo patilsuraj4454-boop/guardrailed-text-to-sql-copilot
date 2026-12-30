@@ -150,3 +150,8 @@ includes the prediction, `POST /api/intent {"question": "..."}`
 returns it on its own, and confident predictions act as a fallback
 when the rule planner does not recognise a paraphrase. Generated SQL
 still passes the same read-only guardrail.
+
+
+## Production notes
+
+This live-wired MVP runs locally with `python3 app.py`; the dashboard calls the real `/api/*` endpoints, `/health` reports status, and `HOST`/`PORT`/`MAX_BODY_BYTES` configure the server. Enterprise production still requires a real database connection, SSO, row-level authorization and query auditing. No fake external integration is included.

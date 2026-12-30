@@ -378,16 +378,14 @@
 
     // Sample sales table: [order_date, region, product, quantity, amount]
     const sales = [
-      ["2026-01-05", "East", "Laptop", 2, 120000],
-      ["2026-01-12", "West", "Phone", 5, 75000],
-      ["2026-02-03", "East", "Phone", 4, 60000],
-      ["2026-02-18", "North", "Laptop", 1, 65000],
-      ["2026-03-02", "South", "Tablet", 6, 90000],
-      ["2026-03-11", "West", "Laptop", 2, 130000],
-      ["2026-03-20", "East", "Tablet", 3, 45000],
-      ["2026-04-04", "North", "Phone", 7, 105000],
-      ["2026-04-15", "South", "Laptop", 1, 70000],
-      ["2026-05-01", "West", "Tablet", 4, 60000]
+      ["2026-01-05", "West", "Laptop", 2, 120000],
+      ["2026-01-12", "East", "Phone", 5, 75000],
+      ["2026-02-03", "West", "Phone", 3, 45000],
+      ["2026-02-18", "North", "Laptop", 1, 60000],
+      ["2026-03-02", "South", "Tablet", 4, 80000],
+      ["2026-03-15", "West", "Tablet", 2, 40000],
+      ["2026-03-20", "East", "Laptop", 3, 180000],
+      ["2026-04-01", "North", "Phone", 6, 90000]
     ];
 
     const questionInput = document.getElementById("q");
@@ -656,5 +654,10 @@
     ask();
     runGuardrailTest();
   </script>
+<section class="card" id="livePanel"><h2>Live backend</h2><p id="liveStatus">Checking /health…</p><button id="liveAsk" type="button">Run live question</button><pre id="liveOut"></pre></section>
+<script>
+fetch('/health').then(r=>r.json()).then(d=>liveStatus.textContent='Backend: '+d.status).catch(()=>liveStatus.textContent='Backend offline — start python3 app.py');
+liveAsk.onclick=async()=>{const q=document.getElementById('q').value||'total sales by region';const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});liveOut.textContent=JSON.stringify(await r.json(),null,2);};
+</script>
 </body>
 </html>
