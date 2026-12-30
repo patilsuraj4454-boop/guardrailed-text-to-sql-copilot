@@ -1,0 +1,9 @@
+total sales
+total sales by region
+total sales by product
+monthly sales
+top 2 products
+how many orders by region
+average order amount
+laptop sales in the west
+total sales in march 2026

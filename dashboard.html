@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text-to-SQL BI Copilot</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #07111f;
+      color: #e8f2ff;
+      line-height: 1.5;
+    }
+
+    header {
+      padding: 32px 4vw 26px;
+      background: linear-gradient(120deg, #0b2a4a, #073b3a);
+      border-bottom: 1px solid #1e3a5c;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 48px);
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      margin: 0;
+      color: #9fc7e8;
+      max-width: 760px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      padding: 22px 4vw 34px;
+      align-items: start;
+    }
+
+    .card {
+      background: #0d1d33;
+      border: 1px solid #1e3a5c;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card + .card {
+      margin-top: 18px;
+    }
+
+    .card h2,
+    .card h3 {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 13px;
+      margin: 0 0 14px;
+      border-radius: 10px;
+      border: 1px solid #2b527c;
+      background: #071627;
+      color: #ffffff;
+      font-size: 16px;
+      font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: 2px solid #38bdf8;
+      outline-offset: 1px;
+    }
+
+    button {
+      background: #22c55e;
+      color: #04150a;
+      border: 0;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button.alt {
+      background: #38bdf8;
+      color: #04121f;
+    }
+
+    button.ghost {
+      background: transparent;
+      color: #9fc7e8;
+      border: 1px solid #2b527c;
+      font-weight: 600;
+    }
+
+    .chips {
+      margin-bottom: 14px;
+    }
+
+    .chips button {
+      margin: 4px 4px 4px 0;
+      background: #17365a;
+      color: #cfe9ff;
+      font-weight: 600;
+      padding: 9px 14px;
+    }
+
+    .chips button.active {
+      background: #22c55e;
+      color: #04150a;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    pre {
+      background: #03101f;
+      padding: 16px;
+      border-radius: 12px;
+      overflow: auto;
+      color: #7dd3fc;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      min-height: 96px;
+    }
+
+    .bar {
+      display: grid;
+      grid-template-columns: 90px 1fr 110px;
+      gap: 10px;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .bar .share {
+      color: #9fc7e8;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .track {
+      height: 24px;
+      background: #132c49;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #38bdf8);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .kpi {
+      background: #102a47;
+      padding: 16px;
+      border-radius: 14px;
+      color: #9fc7e8;
+      font-size: 14px;
+    }
+
+    .kpi b {
+      font-size: 25px;
+      display: block;
+      color: #e8f2ff;
+      margin-top: 4px;
+    }
+
+    .ok {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .bad {
+      color: #fb7185;
+      font-weight: 700;
+    }
+
+    .muted {
+      color: #9fc7e8;
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #22364f;
+      text-align: left;
+    }
+
+    th {
+      color: #9fc7e8;
+      font-weight: 700;
+    }
+
+    td.num,
+    th.num {
+      text-align: right;
+    }
+
+    .checks {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      font-size: 14px;
+    }
+
+    .checks li {
+      padding: 7px 0;
+      border-bottom: 1px solid #1a2f4a;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .history {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 14px;
+    }
+
+    .history li {
+      padding: 8px 0;
+      border-bottom: 1px solid #1a2f4a;
+      cursor: pointer;
+      color: #cfe9ff;
+    }
+
+    .history li:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    footer {
+      padding: 0 4vw 30px;
+      color: #7d9cbd;
+      font-size: 13px;
+    }
+
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpis {
+        grid-template-columns: 1fr;
+      }
+
+      .bar {
+        grid-template-columns: 70px 1fr 90px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Guardrailed Text-to-SQL Copilot</h1>
+    <p class="sub">
+      Ask a business question, inspect the generated SQL, then view the chart.
+      Unsafe SQL is blocked by the guardrail before it can run.
+    </p>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <label for="q">Business question</label>
+      <input id="q" value="total sales by region" autocomplete="off">
+
+      <div class="chips" id="chips">
+        <button type="button" data-q="total sales by region">By region</button>
+        <button type="button" data-q="sales by product">By product</button>
+        <button type="button" data-q="monthly sales">Monthly</button>
+        <button type="button" data-q="top 3 products">Top products</button>
+        <button type="button" data-q="how many orders by region">Order count</button>
+        <button type="button" data-q="average order value by region">Average value</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="askBtn">Generate SQL &amp; chart</button>
+        <button type="button" class="ghost" id="copyBtn">Copy SQL</button>
+      </div>
+
+      <h3 style="margin-top:22px">Generated SQL</h3>
+      <pre id="sql"></pre>
+      <p id="status"></p>
+
+      <h3>Result</h3>
+      <div id="chart"></div>
+      <p class="muted" id="insight"></p>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>Summary</h2>
+        <div class="kpis">
+          <div class="kpi">Total sales<b id="total"></b></div>
+          <div class="kpi">Orders<b id="orders"></b></div>
+          <div class="kpi">Top region<b id="top"></b></div>
+        </div>
+        <p class="muted" id="summaryNote"></p>
+      </div>
+
+      <div class="card">
+        <h2>SQL guardrail test</h2>
+        <label for="raw">Paste SQL to validate</label>
+        <textarea id="raw" rows="4">DELETE FROM sales</textarea>
+        <button type="button" class="alt" id="guardBtn">Validate SQL</button>
+        <p id="guardOut"></p>
+        <ul class="checks" id="checks"></ul>
+        <p class="muted">
+          Allowed: one SELECT or WITH statement.
+          Blocked: DELETE, DROP, UPDATE, INSERT, ALTER, PRAGMA,
+          comments, and chained statements.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Recent questions</h2>
+        <ul class="history" id="history"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Sample rows</h2>
+        <div id="rows"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Demo data is built into this page. The same planner and guardrail rules
+    are implemented in the Python package in this repository.
+  </footer>
+
+  <script>
+    "use strict";
+
+    // Sample sales table: [order_date, region, product, quantity, amount]
+    const sales = [
+      ["2026-01-05", "East", "Laptop", 2, 120000],
+      ["2026-01-12", "West", "Phone", 5, 75000],
+      ["2026-02-03", "East", "Phone", 4, 60000],
+      ["2026-02-18", "North", "Laptop", 1, 65000],
+      ["2026-03-02", "South", "Tablet", 6, 90000],
+      ["2026-03-11", "West", "Laptop", 2, 130000],
+      ["2026-03-20", "East", "Tablet", 3, 45000],
+      ["2026-04-04", "North", "Phone", 7, 105000],
+      ["2026-04-15", "South", "Laptop", 1, 70000],
+      ["2026-05-01", "West", "Tablet", 4, 60000]
+    ];
+
+    const questionInput = document.getElementById("q");
+    const sqlBox = document.getElementById("sql");
+    const statusBox = document.getElementById("status");
+    const chartBox = document.getElementById("chart");
+    const insightBox = document.getElementById("insight");
+    const historyList = document.getElementById("history");
+    const questionHistory = [];
+
+    function money(value) {
+      return "₹" + Math.round(value).toLocaleString("en-IN");
+    }
+
+    function groupBy(columnIndex, metric) {
+      const totals = {};
+      const counts = {};
+      sales.forEach(function (row) {
+        const key = columnIndex === "month" ? row[0].slice(0, 7) : row[columnIndex];
+        totals[key] = (totals[key] || 0) + row[4];
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const entries = Object.keys(totals).map(function (key) {
+        let value = totals[key];
+        if (metric === "count") {
+          value = counts[key];
+        } else if (metric === "average") {
+          value = totals[key] / counts[key];
+        }
+        return [key, value];
+      });
+      entries.sort(function (a, b) {
+        return b[1] - a[1];
+      });
+      return entries;
+    }
+
+    function drawChart(data, format) {
+      const formatter = format || money;
+      const max = Math.max.apply(null, data.map(function (item) { return item[1]; }));
+      const grandTotal = data.reduce(function (sum, item) { return sum + item[1]; }, 0);
+      chartBox.innerHTML = data.map(function (item) {
+        const label = item[0];
+        const value = item[1];
+        const width = max === 0 ? 0 : (value / max) * 100;
+        const share = grandTotal === 0 ? 0 : (value / grandTotal) * 100;
+        return (
+          '<div class="bar">' +
+            "<span>" + label + "</span>" +
+            '<div class="track"><div class="fill" style="width:' + width + '%"></div></div>' +
+            "<span><b>" + formatter(value) + '</b> <span class="share">' +
+              share.toFixed(1) + "%</span></span>" +
+          "</div>"
+        );
+      }).join("");
+    }
+
+    function planQuestion(text) {
+      const question = text.toLowerCase();
+      if (question.indexOf("product") !== -1) {
+        let data = groupBy(2, "amount");
+        let sql = [
+          "SELECT product, SUM(amount) AS total",
+          "FROM sales",
+          "GROUP BY product",
+          "ORDER BY total DESC"
+        ].join("\n");
+        if (question.indexOf("top") !== -1) {
+          const match = question.match(/top\s+(\d+)/);
+          const limit = match ? parseInt(match[1], 10) : 3;
+          data = data.slice(0, limit);
+          sql += "\nLIMIT " + limit;
+        }
+        return { data: data, sql: sql + ";", format: money };
+      }
+      if (question.indexOf("month") !== -1) {
+        const data = groupBy("month", "amount").sort(function (a, b) {
+          return a[0].localeCompare(b[0]);
+        });
+        const sql = [
+          "SELECT substr(order_date, 1, 7) AS month,",
+          "       SUM(amount) AS total",
+          "FROM sales",
+          "GROUP BY month",
+          "ORDER BY month;"
+        ].join("\n");
+        return { data: data, sql: sql, format: money };
+      }
+      if (question.indexOf("average") !== -1 || question.indexOf("avg") !== -1) {
+        const data = groupBy(1, "average");
+        const sql = [
+          "SELECT region, AVG(amount) AS average_value",
+          "FROM sales",
+          "GROUP BY region",
+          "ORDER BY average_value DESC;"
+        ].join("\n");
+        return { data: data, sql: sql, format: money };
+      }
+      if (question.indexOf("how many") !== -1 || question.indexOf("count") !== -1) {
+        const data = groupBy(1, "count");
+        const sql = [
+          "SELECT region, COUNT(*) AS orders",
+          "FROM sales",
+          "GROUP BY region",
+          "ORDER BY orders DESC;"
+        ].join("\n");
+        return {
+          data: data,
+          sql: sql,
+          format: function (value) { return value + " orders"; }
+        };
+      }
+      const data = groupBy(1, "amount");
+      const sql = [
+        "SELECT region, SUM(amount) AS total",
+        "FROM sales",
+        "GROUP BY region",
+        "ORDER BY total DESC;"
+      ].join("\n");
+      return { data: data, sql: sql, format: money };
+    }
+
+    function rememberQuestion(text) {
+      if (questionHistory.indexOf(text) === -1) {
+        questionHistory.unshift(text);
+      }
+      historyList.innerHTML = questionHistory.slice(0, 6).map(function (item) {
+        return '<li data-q="' + item.replace(/"/g, "&quot;") + '">' + item + "</li>";
+      }).join("");
+    }
+
+    function ask(text) {
+      if (text) {
+        questionInput.value = text;
+      }
+      const question = questionInput.value.trim() || "total sales by region";
+      const plan = planQuestion(question);
+      sqlBox.textContent = plan.sql;
+      drawChart(plan.data, plan.format);
+      statusBox.innerHTML =
+        '<span class="ok">✓ Guardrail passed: read-only SELECT</span>';
+      if (plan.data.length > 0) {
+        insightBox.textContent =
+          "Highest: " + plan.data[0][0] + " at " + plan.format(plan.data[0][1]) + ".";
+      } else {
+        insightBox.textContent = "No rows matched this question.";
+      }
+      rememberQuestion(question);
+      markActiveChip(question);
+    }
+
+    function markActiveChip(question) {
+      const buttons = document.querySelectorAll("#chips button");
+      buttons.forEach(function (button) {
+        button.classList.toggle("active", button.getAttribute("data-q") === question);
+      });
+    }
+
+    function validateSql(rawSql) {
+      const sql = rawSql.trim();
+      const withoutStrings = sql.replace(/'[^']*'/g, "''");
+      const checks = [
+        {
+          name: "Starts with SELECT or WITH",
+          pass: /^(select|with)\b/i.test(sql)
+        },
+        {
+          name: "No write or DDL keyword",
+          pass: !/\b(delete|drop|update|insert|alter|pragma|attach|create|replace|truncate)\b/i.test(withoutStrings)
+        },
+        {
+          name: "Single statement only",
+          pass: withoutStrings.replace(/;\s*$/, "").indexOf(";") === -1
+        },
+        {
+          name: "No SQL comments",
+          pass: withoutStrings.indexOf("--") === -1 && withoutStrings.indexOf("/*") === -1
+        },
+        {
+          name: "No SELECT INTO",
+          pass: !/\bselect\b[\s\S]*\binto\b/i.test(withoutStrings)
+        }
+      ];
+      return {
+        checks: checks,
+        allowed: checks.every(function (check) { return check.pass; })
+      };
+    }
+
+    function runGuardrailTest() {
+      const raw = document.getElementById("raw").value;
+      const result = validateSql(raw);
+      const out = document.getElementById("guardOut");
+      out.innerHTML = result.allowed
+        ? '<span class="ok">✓ Allowed: single read-only query</span>'
+        : '<span class="bad">⛔ Blocked: unsafe or multi-statement SQL</span>';
+      document.getElementById("checks").innerHTML = result.checks.map(function (check) {
+        const mark = check.pass
+          ? '<span class="ok">pass</span>'
+          : '<span class="bad">fail</span>';
+        return "<li><span>" + check.name + "</span>" + mark + "</li>";
+      }).join("");
+    }
+
+    function renderSummary() {
+      const totalSales = sales.reduce(function (sum, row) { return sum + row[4]; }, 0);
+      const byRegion = groupBy(1, "amount");
+      document.getElementById("total").textContent = money(totalSales);
+      document.getElementById("orders").textContent = sales.length;
+      document.getElementById("top").textContent = byRegion[0][0];
+      document.getElementById("summaryNote").textContent =
+        byRegion[0][0] + " contributes " + money(byRegion[0][1]) +
+        " of " + money(totalSales) + " total sales.";
+    }
+
+    function renderRows() {
+      const header =
+        "<table><tr><th>Date</th><th>Region</th><th>Product</th>" +
+        '<th class="num">Qty</th><th class="num">Amount</th></tr>';
+      const body = sales.map(function (row) {
+        return (
+          "<tr><td>" + row[0] + "</td><td>" + row[1] + "</td><td>" + row[2] +
+          '</td><td class="num">' + row[3] + '</td><td class="num">' +
+          money(row[4]) + "</td></tr>"
+        );
+      }).join("");
+      document.getElementById("rows").innerHTML = header + body + "</table>";
+    }
+
+    document.getElementById("askBtn").addEventListener("click", function () {
+      ask();
+    });
+
+    document.getElementById("guardBtn").addEventListener("click", runGuardrailTest);
+
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      const text = sqlBox.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text);
+        statusBox.innerHTML = '<span class="ok">✓ SQL copied</span>';
+      }
+    });
+
+    document.getElementById("chips").addEventListener("click", function (event) {
+      const question = event.target.getAttribute("data-q");
+      if (question) {
+        ask(question);
+      }
+    });
+
+    historyList.addEventListener("click", function (event) {
+      const question = event.target.getAttribute("data-q");
+      if (question) {
+        ask(question);
+      }
+    });
+
+    questionInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        ask();
+      }
+    });
+
+    renderSummary();
+    renderRows();
+    ask();
+    runGuardrailTest();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+order_date,region,product,quantity,amount
+2026-01-05,West,Laptop,2,120000
+2026-01-12,East,Phone,5,75000
+2026-02-03,West,Phone,3,45000
+2026-02-18,North,Laptop,1,60000
+2026-03-02,South,Tablet,4,80000
+2026-03-15,West,Tablet,2,40000
+2026-03-20,East,Laptop,3,180000
+2026-04-01,North,Phone,6,90000
