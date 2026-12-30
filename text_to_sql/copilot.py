@@ -7,6 +7,7 @@ import sqlite3
 from . import chart as chart_module
 from .database import create_sample_db
 from .guardrail import UnsafeQuery, validate_sql
+from .intent import classify_intent
 from .planner import UnsupportedQuestion, plan
 
 __all__ = ["Copilot", "ask", "run_sql", "UnsafeQuery", "UnsupportedQuestion"]
@@ -45,6 +46,7 @@ class Copilot:
             "chart": chart_module.bar_chart(rows, title=planned.description),
             "summary": chart_module.summary(rows),
             "share": chart_module.share(rows),
+            "intent": classify_intent(question),
         }
 
     def run_sql(self, sql: str, params: list | None = None) -> list[tuple]:

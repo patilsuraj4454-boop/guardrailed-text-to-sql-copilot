@@ -194,6 +194,40 @@ def plan(question: str) -> PlannedQuery:
         )
         return PlannedQuery(sql, params, f"total revenue{suffix}")
 
+    # --- local ML fallback: Naive Bayes intent routing -----------
+    from .intent import classify_intent
+
+    prediction = classify_intent(q)
+    if prediction["confidence"] >= 0.55:
+        intent = prediction["intent"]
+        dimension = "region" if "region" in q else "product"
+        fallback = {
+            "total": ("SELECT 'total_sales' AS label, SUM(amount) AS value "
+                      f"FROM sales{where}", params),
+            "count": ("SELECT 'orders' AS label, COUNT(*) AS value "
+                      f"FROM sales{where}", params),
+            "average": ("SELECT 'average_amount' AS label, AVG(amount) AS value "
+                        f"FROM sales{where}", params),
+            "quantity": ("SELECT 'total_quantity' AS label, SUM(quantity) AS value "
+                         f"FROM sales{where}", params),
+            "monthly": ("SELECT substr(order_date, 1, 7) AS label, "
+                        "SUM(amount) AS value FROM sales"
+                        f"{where} GROUP BY label ORDER BY label", params),
+            "breakdown": (f"SELECT {dimension} AS label, SUM(amount) AS value "
+                          f"FROM sales{where} GROUP BY {dimension} "
+                          "ORDER BY value DESC", params),
+            "top": (f"SELECT {dimension} AS label, SUM(amount) AS value "
+                    f"FROM sales{where} GROUP BY {dimension} "
+                    "ORDER BY value DESC LIMIT ?", [*params, 3]),
+        }
+        if intent in fallback:
+            sql, sql_params = fallback[intent]
+            return PlannedQuery(
+                sql, sql_params,
+                f"{intent} (intent confidence "
+                f"{prediction['confidence']:.2f}){suffix}",
+            )
+
     examples = "; ".join(EXAMPLE_QUESTIONS[:4])
     raise UnsupportedQuestion(
         f"unsupported question: {question!r}. Try one of: {examples}"

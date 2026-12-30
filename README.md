@@ -139,3 +139,14 @@ Docker:
 docker build -t 10-text-to-sql-copilot .
 docker run --rm -p 8000:8000 10-text-to-sql-copilot
 ```
+
+## Local ML: intent classifier
+
+A multinomial Naive Bayes classifier (pure standard library, trained
+in-process on a small labelled set in `text_to_sql/intent.py`) routes
+each question to an intent -- total, breakdown, top, count, average,
+monthly or quantity -- with a confidence score. `POST /api/ask`
+includes the prediction, `POST /api/intent {"question": "..."}`
+returns it on its own, and confident predictions act as a fallback
+when the rule planner does not recognise a paraphrase. Generated SQL
+still passes the same read-only guardrail.

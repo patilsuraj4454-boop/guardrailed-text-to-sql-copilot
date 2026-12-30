@@ -11,6 +11,7 @@ Public API:
 from .copilot import Copilot, ask, run_sql
 from .database import create_empty_db, create_sample_db, load_csv
 from .guardrail import UnsafeQuery, is_safe, validate_sql
+from .intent import IntentClassifier, classify_intent
 from .planner import EXAMPLE_QUESTIONS, PlannedQuery, UnsupportedQuestion, plan
 
 __all__ = [
@@ -27,6 +28,8 @@ __all__ = [
     "create_sample_db",
     "create_empty_db",
     "load_csv",
+    "classify_intent",
+    "IntentClassifier",
 ]
 
 __version__ = "1.0.0"

@@ -1,4 +1,4 @@
-from text_to_sql import Copilot,UnsafeQuery,UnsupportedQuestion
+from text_to_sql import Copilot,UnsafeQuery,UnsupportedQuestion,classify_intent
 import json,os
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
@@ -21,6 +21,7 @@ class H(BaseHTTPRequestHandler):
    b=body(self)
    with Copilot() as c:
     if self.path=='/api/ask':self.sendj(c.ask(b.get('question','')))
+    elif self.path=='/api/intent':self.sendj(classify_intent(b.get('question','')))
     elif self.path=='/api/sql':
      rows=c.run_sql(b.get('sql',''));self.sendj({'rows':rows})
     else:self.sendj({'error':'not found'},404)
